@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peak Week</title>
+<style>
+/* VOICE: a calm, practical team game for bankers in a live virtual class.
+   IDEA: one character's peak week, Monday to Friday, told through five pressure moments.
+   PICTURE: four wellbeing dials always in view, with a locked "never traded" shield.
+   COLOUR and TYPE: Tandem navy dominant, Tandem blue support, pastel red accent; Dubai where installed, system fallback.
+   LAYOUT: one moment per screen, dials right; stacks on narrow screens. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1f2c);--card:light-dark(#ffffff,#112b3c);--soft:light-dark(#eef5fa,#163548);--pink-soft:light-dark(#fbe6e4,#3a2422);--ink:light-dark(#22313b,#e9f1f6);--muted:light-dark(#5f6b73,#a9bac5);--line:light-dark(#d6e1e8,#2a4a5e);--navy:#004F7C;--blue:#1181C4;--pink:#E4807B;--hd:light-dark(#004F7C,#9fd0ef)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Dubai,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px max(4vw,16px);background:var(--navy);color:#fff;flex-wrap:wrap}
+header img{height:30px;background:#fff;border-radius:6px;padding:4px 8px}
+header .t{font-weight:700;font-size:20px}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days span{font-size:13px;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.14)}
+.days span.on{background:var(--pink)}.days span.done{background:rgba(255,255,255,.32)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 48px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}aside{order:-1}}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 8px;color:var(--hd);text-wrap:balance}
+h2{font-size:22px;margin:22px 0 10px;color:var(--hd)}
+p{margin:0 0 12px;max-width:72ch}
+.lead{font-size:18px;color:var(--muted)}
+.note{font-size:13px;color:var(--muted)}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px}
+button{font:inherit;font-weight:700;min-height:44px;padding:10px 18px;border-radius:12px;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.go{background:var(--navy);color:#fff}.go:hover{background:var(--blue)}.go[disabled]{opacity:.45;cursor:not-allowed}
+.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.teams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+@media(max-width:800px){.teams{grid-template-columns:minmax(0,1fr)}}
+.team{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:16px;font-weight:500}
+.team[aria-pressed=true]{border-color:var(--pink);background:var(--pink-soft)}
+.team .tl{display:inline-block;font-size:12px;font-weight:700;color:#fff;padding:3px 10px;border-radius:99px;margin-bottom:8px}
+.team b{display:block;font-size:18px;color:var(--hd)}
+.team .fn{display:block;font-weight:700;margin:4px 0 6px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0}
+@media(max-width:700px){.how{grid-template-columns:minmax(0,1fr)}}
+.how div{background:var(--soft);border-radius:14px;padding:12px 14px}
+.how b{display:block;color:var(--hd)}
+.scene{background:var(--soft);border-radius:18px;padding:18px 20px;margin:12px 0}
+.when{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:var(--navy);padding:3px 12px;border-radius:99px;margin-bottom:8px}
+.sig{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sig span{font-size:13px;background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:3px 10px}
+.nn b{margin-right:4px}
+.nn{display:block;border-left:5px solid var(--pink);background:var(--pink-soft);border-radius:10px;padding:10px 14px;margin:12px 0;font-size:15px}
+.opt{display:block;width:100%;text-align:left;font-weight:500;background:var(--card);color:var(--ink);border:1.5px solid var(--line);margin-bottom:10px;padding:14px 16px}
+.opt b{color:var(--hd);margin-right:6px}
+.opt[aria-pressed=true]{border-color:var(--navy);background:var(--soft)}
+.opt[disabled]{cursor:default}
+.opt.best{border-color:var(--blue)}
+.fb{border-radius:14px;padding:14px 16px;margin:12px 0}
+.fb.good{background:#e3f2fb;color:#0b3d5c}.fb.mid{background:#fff4e0;color:#5a3d00}.fb.poor{background:#fbe6e4;color:#6b2420}
+.fb h3{margin:0 0 6px;font-size:18px}
+.deltas{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.deltas span{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.7)}
+.jdr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:stretch;margin:12px 0}
+@media(max-width:700px){.jdr{grid-template-columns:minmax(0,1fr)}}
+.jdr div{border-radius:14px;padding:12px 14px;border:1.5px solid var(--line);background:var(--card)}
+.jdr b{display:block;color:var(--hd)}
+.stage{display:inline-block;font-size:13px;font-weight:700;padding:3px 12px;border-radius:99px;background:var(--pink);color:#fff;margin:0 0 8px 6px}
+.dem{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-weight:700;color:var(--hd);margin:4px 0 0}
+.dem span{font-weight:500;color:var(--ink)}
+.res{margin:8px 0 0;font-size:14px;font-weight:700}
+.tool{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:#004F7C;color:#fff;margin-top:4px}
+aside .card{position:sticky;top:16px}
+.who{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.av{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:18px}
+.gauge{margin:12px 0 14px}
+.gauge .lab{display:flex;justify-content:space-between;font-weight:700}
+.bar{height:14px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .6s ease}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.shield{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:6px;font-size:14px}
+.shield b{display:block;color:var(--hd)}
+.dials{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}
+@media(max-width:700px){.dials{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dial{border:1.5px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.dial svg{width:100%;max-width:130px;height:auto}
+.dial b{display:block;font-size:28px;line-height:1;margin-top:-16px}
+.dial span{display:block;font-weight:700;margin-top:6px}
+.prof{border-radius:18px;padding:18px 20px;color:#fff;margin:10px 0}
+.prof b{display:block;font-size:22px}
+.prof p{margin:4px 0 0;max-width:none}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+pre{white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:14px;font:14px/1.5 system-ui,sans-serif}
+footer{text-align:center;padding:18px;border-top:1px solid var(--line)}
+footer img{height:30px}
+</style>
+</head>
+<body>
+<header>
+  <div style="display:flex;align-items:center;gap:14px"><img src="data:image/png;base64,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" alt="Tandem"><span class="t">Peak Week</span></div>
+  <div class="days" id="days"></div>
+</header>
+<main>
+  <section id="view"></section>
+  <aside><div class="card" id="side"></div></aside>
+</main>
+<footer><img src="data:image/png;base64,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" alt="Mashreq, Tandem and weLearn"></footer>
+<script>
+{
+const DIALS = [
+  {k:'calm',n:'Calm',c:'#1181C4',d:'How regulated you stay under pressure'},
+  {k:'energy',n:'Energy',c:'#E4807B',d:'Physical and mental fuel left in the tank'},
+  {k:'focus',n:'Focus',c:'#004F7C',d:'Clear thinking and accurate work'},
+  {k:'support',n:'Support',c:'#5B9BD5',d:'Connection with and care for your team'}
+];
+const T = {
+ A:{label:'Team A',fn:'RBG · IBG · CXCG',area:'Client front line',who:'Maryam',role:'Senior Relationship Manager',col:'#1181C4',
+  intro:'Quarter-end week. Maryam looks after a portfolio of retail and business clients. Targets are up, client escalations are rising and the team is one person short.',
+  m:[
+   {day:'Monday',time:'08:30',title:'The week lands at once',
+    text:'Quarter-end targets are published, Maryam\'s client satisfaction score dipped last month, three client escalations arrived overnight and a branch system update is scheduled for Wednesday.',
+    sig:['Tight jaw','Rereading the same email','"I can\'t control any of this"'],
+    nn:'The three escalated clients get a response today.',
+    o:[
+     {t:'Block the first hour to read every overnight email and all the survey comments, so she has the full picture before replying to anyone.',
+      d:{calm:-1,focus:-2},r:'poor',f:'It feels thorough, but more input without action keeps the pressure building and the escalated clients wait longer. Sort what you can act on first.',tool:'Module 1 · Early signals'},
+     {t:'Write three quick lists: what she can act on today, what she can only influence, and what she has to accept. Then call the oldest escalation.',
+      d:{calm:2,focus:2},r:'good',f:'This is the Control Lens. Splitting the week into act, influence and accept turns a wall of pressure into a plan, and the clients are handled first.',tool:'Module 1 · The Control Lens'},
+     {t:'Take ten minutes with two colleagues to talk through the new targets and agree how they will cover for each other this quarter, then start the escalations.',
+      d:{support:1,focus:-1},r:'mid',f:'Agreeing peer support early is a real resource. Starting the day there, though, means the escalated clients wait and the pressure stays high. Do it after the first call.',tool:'Module 4 · Job Demands–Resources'}
+    ]},
+   {day:'Tuesday',time:'11:00',title:'Copied to the manager',
+    text:'A premium client emails "This is unacceptable service" about a delayed card replacement and copies Maryam\'s manager. Her first thought: "My manager will think I can\'t handle my portfolio. I\'ll lose this client and my rating."',
+    sig:['Heat in the face','Racing thoughts','Urge to reply now'],
+    nn:'The client gets a clear, accurate update today.',
+    o:[
+     {t:'Call the client straight away to apologise and find out exactly what happened, then update her manager once the call is done.',
+      d:{calm:-1,support:1},r:'mid',f:'Acting fast for the client is right. Calling while her heart is pounding and her thoughts are catastrophising risks a rushed or sharp tone. A minute to reset first helps the client too.',tool:'Module 2 · The Reset Toolkit'},
+     {t:'Reply to the email within minutes, copying her manager, to explain that the delay came from the card operations team and is being chased.',
+      d:{calm:-1,focus:-1,support:-1},r:'poor',f:'A quick, defensive reply is the stress talking. The client wants a solution, not a reason, and pointing at another team costs goodwill on both sides.',tool:'Module 2 · The Stress Equation'},
+     {t:'Ask herself what evidence she has for what her manager will think. Then message the manager her plan and call the client before 13:00.',
+      d:{calm:2,focus:1,support:1},r:'good',f:'She caught two thought traps, mind-reading and catastrophising. The balanced view leads to action, and sharing the plan with her manager builds trust instead of waiting to be judged.',tool:'Module 2 · Spot the Thought Trap'}
+    ]},
+   {day:'Wednesday',time:'15:50',title:'Ten minutes before a hard call',
+    text:'Maryam has a call at 16:00 with a long-standing business client to explain that a facility request needs more documents. Her heart is racing and she keeps rereading the file.',
+    sig:['Racing heart','Shallow breathing','Rereading'],
+    nn:'The call starts on time and the client gets accurate information.',
+    o:[
+     {t:'Breathe out slowly twice, then note the one outcome she needs from the call and the first sentence she will say.',
+      d:{calm:2,focus:2},r:'good',f:'Long exhales slow the heart in under a minute, and one clear outcome gives the call direction. This is cyclic sighing plus an if–then plan.',tool:'Module 2 · Cyclic sighing'},
+     {t:'Go through the file once more with a strong coffee, so she is ready for any question the client might ask.',
+      d:{calm:-1,energy:-1},r:'poor',f:'Caffeine adds to the arousal she already has, and a fourth read rarely adds facts. Her body needs calming, not more stimulation.',tool:'Module 2 · The Reset Toolkit'},
+     {t:'Walk around the floor for a few minutes to shake off the nerves, and come back to her desk just before 16:00.',
+      d:{calm:1,focus:-1},r:'mid',f:'Movement does lower stress, so good instinct. Arriving back at 15:59 with no plan for the call means she starts reactive. A one-minute reset plus one clear goal does both.',tool:'Module 2 · The Reset Toolkit'}
+    ]},
+   {day:'Thursday',time:'13:00',title:'Running on empty',
+    text:'Maryam has eaten lunch at her desk all week and answers client WhatsApp messages until 23:00. Her energy crashes at 14:00 and she is snapping at small things.',
+    sig:['Afternoon crash','Irritability','Never switching off'],
+    nn:'Clients can still reach someone for urgent needs.',
+    o:[
+     {t:'Keep the current pace for the last two weeks of the quarter and book three days of leave straight afterwards to recover properly.',
+      d:{energy:-2,focus:-1},r:'poor',f:'Planning leave is good, but saving all recovery for later moves her from stretch into strain now. Small daily recovery is what keeps her sharp until quarter-end.',tool:'Module 3 · Manage Energy, Not Just Time'},
+     {t:'Keep lunch at her desk to stay on top of messages, but stop checking WhatsApp after 21:00, with the branch hotline in her status for urgent needs.',
+      d:{energy:1},r:'mid',f:'The evening boundary helps and urgent clients are covered. But lunch at the desk is still work: without real detachment during the day, the 14:00 crash stays.',tool:'Module 3 · Four Ways to Recover'},
+     {t:'Take a 20-minute walk away from screens at lunch, and set a 20:00 cut-off with an auto-reply naming the colleague covering urgent client needs.',
+      d:{energy:3,calm:1,support:1},r:'good',f:'Detachment is the hardest recovery experience for bankers, and the one that refills most. Clients stay covered, and Maryam gets her lunch and her evenings back.',tool:'Module 3 · Four Ways to Recover'}
+    ]},
+   {day:'Friday',time:'10:00',title:'A colleague goes quiet',
+    text:'Yousef, a customer experience colleague, has logged in at 06:00 all week, kept his camera off and snapped twice in the huddle.',
+    sig:['Withdrawal','Long hours','Irritability'],
+    nn:'Yousef\'s client cases stay covered while he gets support.',
+    o:[
+     {t:'Raise it gently at the team huddle, so the whole team knows Yousef is stretched and can share his load until quarter-end.',
+      d:{support:-2},r:'poor',f:'Kindly meant, but raising someone\'s strain in public lowers psychological safety. People become less likely to speak up next time.',tool:'Module 4 · Psychological safety'},
+     {t:'Send Yousef a private message saying she has noticed the early starts, ask how he is doing, and offer one specific bit of help.',
+      d:{support:3,calm:1},r:'good',f:'Notice, ask, listen, support, follow up. A private, specific check-in is the safest way to open the door, especially for someone who goes quiet under pressure.',tool:'Module 4 · A Supportive Check-in'},
+     {t:'Let their manager know quietly that Yousef seems to be struggling, so the manager can decide what support and cover to put in place.',
+      d:{support:0},r:'mid',f:'Involving the manager is right if you are worried about someone\'s safety or the work. As a first step, though, a private check-in from a peer is often what opens the conversation.',tool:'Module 4 · A Supportive Check-in'}
+    ]}
+  ]},
+ B:{label:'Team B',fn:'Legal · LEG · IAG',area:'Control and advisory',who:'Faisal',role:'Senior Counsel and audit liaison',col:'#004F7C',
+  intro:'A regulatory peak. Faisal advises the business and works closely with Internal Audit. A regulator query, audit deadlines and a contract backlog all arrive in the same week.',
+  m:[
+   {day:'Monday',time:'08:30',title:'A regulator query lands',
+    text:'A regulator query arrives with a five-day deadline. Two audit reports are overdue for management responses, and twelve contract reviews are waiting from the business. Faisal slept badly on Sunday.',
+    sig:['Poor sleep','Rereading the same paragraph','"Everything is urgent"'],
+    nn:'The regulator response is complete, accurate and on time.',
+    o:[
+     {t:'Clear the contract reviews in the evenings this week so the business is not held up, and give the regulator response his working days.',
+      d:{energy:-2,focus:-1},r:'poor',f:'It sounds like a fair split, but five late evenings drain the energy the high-stakes regulator work needs. Tired drafting is where careful legal work suffers.',tool:'Module 1 · Pressure and Performance'},
+     {t:'Email the business that internal contract reviews are paused until the regulator response is submitted, then start drafting.',
+      d:{calm:1,support:-2},r:'mid',f:'Pausing internal work can be the right call. A blunt message with no dates damages relationships, though. Use the renegotiation script: what you can do, by when, and what you need.',tool:'Module 4 · Renegotiate'},
+     {t:'List what he controls, can influence and must accept. Ask business owners for data by Tuesday; agree the review order with his manager.',
+      d:{calm:2,focus:2},r:'good',f:'This is the Control Lens. Separating what he controls from what he can influence turns panic into a sequence, and the internal queue is managed openly.',tool:'Module 1 · The Control Lens'}
+    ]},
+   {day:'Tuesday',time:'14:00',title:'Pushback in the meeting',
+    text:'In a meeting, a business head challenges an audit finding: "You don\'t understand how the business works." Faisal thinks: "They think I\'m incompetent. This always happens to me. The report will be a disaster."',
+    sig:['Tight chest','Racing thoughts','Wanting to win the argument'],
+    nn:'The finding stays as the evidence supports it.',
+    o:[
+     {t:'Ask himself what evidence he has that they think he is incompetent, then offer to review any data they have and agree a response date.',
+      d:{calm:2,focus:1,support:1},r:'good',f:'He spotted mind-reading, all-or-nothing thinking and catastrophising. A balanced thought keeps him calm and firm: the finding stands on the evidence and the door stays open for real new data.',tool:'Module 2 · Spot the Thought Trap'},
+     {t:'Stay polite and calm in the meeting, then rework his notes that evening so he can answer every one of their objections in a follow-up email.',
+      d:{calm:-2,energy:-1},r:'poor',f:'This is rumination dressed up as preparation. It costs the evening and the sleep. A two-minute written reframe after the meeting closes the loop.',tool:'Module 3 · Four Ways to Recover'},
+     {t:'Push back firmly in the meeting with the evidence, making clear that audit findings are not open to negotiation.',
+      d:{calm:-1,support:-1},r:'mid',f:'Standing firm on the evidence is right. The edge in his tone is the stress, though, and it makes the next conversation harder. Calm and firm protects both the finding and the relationship.',tool:'Module 2 · The Reset Toolkit'}
+    ]},
+   {day:'Wednesday',time:'09:40',title:'Twenty minutes to the committee',
+    text:'Faisal presents the regulator response plan to the Risk Committee at 10:00. His chest is tight and he wants to rewrite the opening slide.',
+    sig:['Tight chest','Urge to redo work','Racing thoughts'],
+    nn:'The committee gets accurate, reviewed material.',
+    o:[
+     {t:'Use the 20 minutes to tighten the wording on the opening slide, so the committee hears the strongest possible message.',
+      d:{calm:-1,focus:-2},r:'poor',f:'Last-minute changes under stress skip the review step and add risk. The urge to redo work is a stress signal, not a quality check.',tool:'Module 1 · What Pressure Does to Focus'},
+     {t:'Pause, take one slow breath, notice "I\'m anxious, and the content is ready", then rehearse his first two sentences once.',
+      d:{calm:2,focus:2},r:'good',f:'This is STOP. The material was already reviewed; the reset lowers the arousal and rehearsing the opening gives his mind something useful to do.',tool:'Module 2 · The Reset Toolkit'},
+     {t:'Step away from his desk, get some water and chat with a colleague about something unrelated until it is time to go in.',
+      d:{calm:1},r:'mid',f:'A short break does take the edge off. Nothing in it prepares the opening, though, so the nerves come back at the door. Pair the break with a breath and a rehearsed first line.',tool:'Module 2 · The Reset Toolkit'}
+    ]},
+   {day:'Thursday',time:'14:00',title:'The afternoon dip',
+    text:'Faisal\'s energy peaks from 08:00 to 11:00 and dips around 14:00. He has been drafting the regulator response at 22:00 at home because it is quieter.',
+    sig:['Afternoon slump','Late-night work','Coffee number five'],
+    nn:'The response gets his best thinking and a full review.',
+    o:[
+     {t:'Keep drafting in the evenings at home, when it is quiet and nobody interrupts, and use the working day for meetings and sign-offs.',
+      d:{energy:-2,calm:-1},r:'poor',f:'Night drafting borrows from tomorrow\'s energy and sleep, and gives the regulator his tired thinking. Quiet time can be protected in the morning peak instead.',tool:'Module 3 · Manage Energy, Not Just Time'},
+     {t:'Keep his schedule, but add a 10-minute walk at 14:00 and stop all emails after 21:00 to protect his sleep.',
+      d:{energy:1},r:'mid',f:'The walk and the email cut-off both help recovery. The drafting is still in his low-energy hours, though, so the hardest work gets his weakest thinking.',tool:'Module 3 · Your Energy Curve'},
+     {t:'Move the drafting to his 08:00–11:00 peak with notifications off, use the 14:00 dip for routine sign-offs, and stop at 19:00.',
+      d:{energy:2,focus:2,calm:1},r:'good',f:'Matching hard work to his energy peak gives the regulator response his sharpest thinking, and a fixed stop time protects his recovery.',tool:'Module 3 · Your Energy Curve'}
+    ]},
+   {day:'Friday',time:'11:00',title:'A junior colleague goes quiet',
+    text:'Noura, a junior auditor, has had her camera off all week, gone quiet in meetings and missed an internal deadline for the first time.',
+    sig:['Withdrawal','Missed deadline','Out of character'],
+    nn:'Her audit files keep their quality checks while she gets support.',
+    o:[
+     {t:'Call Noura privately, mention what he has noticed this week without judging it, ask how she is doing and agree one specific support.',
+      d:{support:3,calm:1},r:'good',f:'Naming specific, observable behaviour without judgement opens a real conversation. One concrete support and a follow-up date make it practical.',tool:'Module 4 · A Supportive Check-in'},
+     {t:'Quietly move two of Noura\'s audit files to a more experienced colleague, so she has less pressure on her while she gets back on track.',
+      d:{support:-2,focus:-1},r:'poor',f:'Taking work away without a conversation removes her autonomy and trust. She may read it as a judgement on her ability.',tool:'Module 4 · Job Demands–Resources'},
+     {t:'Ask Noura at their next one-to-one why the deadline slipped and what she will do differently next time.',
+      d:{support:-1},r:'mid',f:'Starting with the deadline makes it a performance conversation. Ask about her first, then the work; the deadline usually comes up on its own.',tool:'Module 4 · A Supportive Check-in'}
+    ]}
+  ]},
+ C:{label:'Team C',fn:'OPS · OPS · Tech',area:'Operations and technology',who:'Arjun',role:'Operations and Technology Lead',col:'#E4807B',
+  intro:'Month-end plus a go-live. Arjun leads a team running month-end processing while a new payments platform goes live on Thursday night.',
+  m:[
+   {day:'Monday',time:'07:45',title:'The overnight batch failed',
+    text:'The overnight batch failed and 40 payments are queued. Three managers are messaging for updates, and the new payments platform goes live on Thursday.',
+    sig:['Stomach in knots','Phone buzzing nonstop','"I have to fix it myself"'],
+    nn:'Queued client payments are processed correctly and on time.',
+    o:[
+     {t:'Send one short note: the fix plan, who owns it, and updates every 30 minutes in one channel. Escalate to the vendor.',
+      d:{calm:2,focus:2,support:1},r:'good',f:'One plan and one update rhythm cut the noise. He controls the plan, influences the vendor and the channel, and the team can focus on the queued payments.',tool:'Module 1 · The Control Lens'},
+     {t:'Reply to each manager personally as their message arrives, so nobody feels ignored or escalates further while the team works on the fix.',
+      d:{calm:-1,focus:-2},r:'poor',f:'Every reply pulls his attention away from the fix. Constant switching drains focus exactly when it matters: remember the multitasking test.',tool:'Module 1 · What Pressure Does to Focus'},
+     {t:'Switch off notifications and work on the fix himself until it is resolved, then send everyone a full update.',
+      d:{focus:1,support:-2,calm:-1},r:'mid',f:'Deep focus helps the fix, but silence makes stakeholders anxious and leaves the team out. A short update rhythm keeps everyone informed without constant interruptions.',tool:'Module 4 · Job Demands–Resources'}
+    ]},
+   {day:'Tuesday',time:'16:00',title:'A defect in testing',
+    text:'User testing finds a defect in the new platform. Arjun thinks: "If go-live slips it\'s my fault. Everyone will see I failed. I\'m hopeless at this."',
+    sig:['Self-blame','Racing thoughts','Wanting to fix it alone'],
+    nn:'The defect is logged and reported through the proper process.',
+    o:[
+     {t:'Log the defect, then stay late to retest everything himself, so the team is not pulled off their month-end work.',
+      d:{energy:-2,support:-1},r:'poor',f:'Protecting the team sounds generous, but it is the personalising trap in action, and tired solo testing raises error risk.',tool:'Module 2 · The Stress Equation'},
+     {t:'Log the defect and warn the whole team at stand-up that the go-live is now at serious risk, so everyone treats it as top priority.',
+      d:{calm:-1,support:-1},r:'mid',f:'Being open is right. Calling it a serious risk before anyone has assessed it is catastrophising, and it spreads anxiety across the team. State the facts and the next step.',tool:'Module 2 · Spot the Thought Trap'},
+     {t:'Remind himself that finding defects is what testing is for. Log it, raise it at the 17:00 stand-up and ask for a fix estimate.',
+      d:{calm:2,focus:1,support:1},r:'good',f:'He caught personalising and catastrophising. The reframe turns blame into a next step, and raising it openly protects quality.',tool:'Module 2 · Spot the Thought Trap'}
+    ]},
+   {day:'Wednesday',time:'10:00',title:'The incident bridge call',
+    text:'On the incident call, people talk over each other and Arjun notices his voice getting louder.',
+    sig:['Raised voice','Hot face','Interrupting'],
+    nn:'The incident is resolved and documented properly.',
+    o:[
+     {t:'Go on mute and let the most senior person on the call take control of it, then pick up his own actions from the notes afterwards.',
+      d:{focus:-1},r:'mid',f:'Stepping back avoids a clash, but the call stays without structure and he learns less about what he needs to do. A calm, short intervention helps more.',tool:'Module 2 · The Reset Toolkit'},
+     {t:'Silently name the feeling ("I\'m frustrated"), breathe out slowly once, then suggest one speaker at a time and a shared action list.',
+      d:{calm:2,focus:1,support:2},r:'good',f:'Naming the emotion lowers its intensity, and a clear structure calms the whole call. Leaders set the emotional tone in a crisis.',tool:'Module 2 · Name it to tame it'},
+     {t:'Speak firmly over the noise to take control of the call, so it gets back on track quickly.',
+      d:{calm:-1,support:-2},r:'poor',f:'It can work for a moment, but raised volume adds stress for everyone, and people stop sharing information when the tone rises.',tool:'Module 4 · Psychological safety'}
+    ]},
+   {day:'Thursday',time:'17:00',title:'Go-live night',
+    text:'Arjun has been up since 05:00. The rota shows him on the go-live all night, then the 07:00 checks.',
+    sig:['Heavy eyes','Slower reactions','"I need to be there for everything"'],
+    nn:'Every go-live step is checked by someone alert.',
+    o:[
+     {t:'Stay on through the night so he can make every key decision himself and nothing is missed, then lead the 07:00 checks.',
+      d:{energy:-3,focus:-2},r:'poor',f:'After about 20 hours awake, reaction time and judgement drop sharply. Being there for everything is not the same as being safe.',tool:'Module 3 · Four Ways to Recover'},
+     {t:'Stay on all night, but take a 15-minute break every two hours with water and a short walk.',
+      d:{energy:-1,focus:-1},r:'mid',f:'Regular breaks help, but after more than 24 hours awake judgement still suffers. A planned handover is the safer choice for the go-live.',tool:'Module 3 · Your Energy Curve'},
+     {t:'Lead until 01:00, hand over to his deputy with a checklist, sleep, and come back for the 07:00 verification.',
+      d:{energy:2,focus:2,support:1},r:'good',f:'Fresh eyes are a quality control. A clear handover protects the go-live and the people running it.',tool:'Module 3 · Manage Energy, Not Just Time'}
+    ]},
+   {day:'Friday',time:'12:00',title:'"It\'s my fault"',
+    text:'The go-live succeeded after a late fix. Ravi, the developer whose code caused the defect, tells Arjun: "I\'m the reason everyone worked all night."',
+    sig:['Self-blame','Low mood','Withdrawal'],
+    nn:'The root cause is reviewed properly so it does not happen again.',
+    o:[
+     {t:'Talk to Ravi privately, thank him for the fix, treat the defect as a process lesson and ask what would help him.',
+      d:{support:3,calm:1},r:'good',f:'A blameless, private conversation keeps Ravi engaged and makes it safe to raise issues early next time.',tool:'Module 4 · A Supportive Check-in'},
+     {t:'Use the team\'s lessons-learned session to walk everyone through Ravi\'s code change line by line, so the whole team can learn from it.',
+      d:{support:-2},r:'poor',f:'Learning reviews should focus on the process, not the person. Putting one person\'s work on show makes others hide problems next time.',tool:'Module 4 · Psychological safety'},
+     {t:'Reassure Ravi warmly that it happens to everyone on every project, and move the conversation on to next week\'s priorities and plans.',
+      d:{support:0},r:'mid',f:'Kind, but it closes the conversation. Asking how he is and what would help shows you mean it.',tool:'Module 4 · A Supportive Check-in'}
+    ]}
+  ]}
+};
+const START = 5, DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday'];
+const STAGE = ['Recognise','Regulate','Regulate','Recharge','Sustain'];
+const DEM = {
+ A:['A heavy week lands at once: targets, escalations, a system change','A client complaint copied to the manager','A difficult client call in ten minutes','Long hours with no real breaks','A colleague showing signs of strain'],
+ B:['A regulator query with a five-day deadline on top of a backlog','Senior pushback on an audit finding','A high-stakes committee presentation','Hard drafting work with an energy dip','A junior colleague withdrawing'],
+ C:['A failed batch and constant requests for updates','A defect that threatens the go-live','A tense, noisy incident call','An all-night go-live after a long day','A colleague blaming himself']
+};
+const resLine = o => {
+  const name = o.tool.replace(/^Module \d · /,''), job = /^Module 4/.test(o.tool);
+  const kind = job ? 'job and team resource' : 'personal resource';
+  if (o.r==='good') return `Resource built: ${name} (${kind}).`;
+  if (o.r==='mid') return `Resource partly used: ${name} would have helped more.`;
+  const lost = DIALS.filter(d=>(o.d[d.k]||0)<0).map(d=>d.n.toLowerCase());
+  return `No resource used: the demand was met with effort alone${lost.length?`, draining ${lost.join(' and ')}`:''}.`;
+};
+let S = {team:null, i:-1, picks:[], v:{calm:START,energy:START,focus:START,support:START}};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clamp = x => Math.max(0, Math.min(10, x));
+const trainer = location.hash === '#trainer';
+
+function side(){
+  const t = S.team ? T[S.team] : null;
+  return `${t?`<div class="who"><div class="av" style="background:${t.col}">${t.who[0]}</div><div><b style="color:var(--hd)">${t.who}</b><div class="note">${t.role} · ${t.label}</div></div></div>`:'<b style="color:var(--hd)">Your wellbeing dials</b>'}
+  <p class="note" style="margin:4px 0 0">Every dial starts at ${START}. Your choices move them.</p>
+  ${DIALS.map(d=>`<div class="gauge"><div class="lab"><span>${d.n}</span><span>${S.v[d.k]}/10</span></div><div class="bar"><i style="width:${S.v[d.k]*10}%;background:${d.c}"></i></div></div>`).join('')}
+  <div class="shield"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="#004F7C" d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3z"/><path fill="#fff" d="m10.5 15.5-3.5-3.5 1.4-1.4 2.1 2.1 4.6-4.6 1.4 1.4z"/></svg><div><b>Never traded</b>Customer · Compliance · Quality are protected in every choice.</div></div>
+  <p class="note" style="margin-top:12px">Fictional characters for training. Nothing you enter is sent anywhere.</p>`;
+}
+function days(){
+  $('days').innerHTML = DAYS.map((d,i)=>`<span class="${i===S.i?'on':(i<S.i||S.i>=5?'done':'')}">${d.slice(0,3)}</span>`).join('');
+}
+function brief(){
+  return `<h1>Peak Week</h1>
+  <p class="lead">Follow one colleague from your part of the bank through a demanding week. Five moments, Monday to Friday. In each one, agree as a team how they respond.</p>
+  <div class="jdr"><div><b>Demands rise</b>Each day brings a new pressure: workload, conflict, a high-stakes moment, a colleague in strain.</div><div><b>You choose a resource</b>Personal: noticing, reframing, resetting, recovering. Job and team: support, clarity, a fair renegotiation.</div><div><b>The dials show the result</b>Resources protect Calm, Energy, Focus and Support. Effort alone drains them.</div></div>
+  <p class="note" style="margin-top:-4px">Based on the Job Demands–Resources model (Bakker &amp; Demerouti) from Module 4. Each day follows one step of today's journey: Recognise, Regulate, Recharge, Sustain.</p>
+  <div class="how"><div><b>1 · Read the moment</b>What is happening, and the early signals they notice.</div><div><b>2 · Agree, then click</b>Each response has something going for it. Discuss, then choose one together.</div><div><b>3 · See the impact</b>Your dials move and the feedback links to the course tools.</div></div>
+  <div class="nn"><b>Never traded:</b> in every moment, the customer, compliance and quality stay protected. You are choosing how the person handles the pressure, not whether the work gets done properly.</div>
+  <h2>Choose your team</h2>
+  <div class="teams">${Object.entries(T).map(([k,t])=>`<button class="team" data-team="${k}" aria-pressed="${S.team===k}"><span class="tl" style="background:${t.col}">${t.label} · ${t.area}</span><span class="fn">${t.fn}</span><b>${t.who}</b><span class="note">${t.role}</span></button>`).join('')}</div>
+  ${S.team?`<div class="scene"><p style="margin:0">${esc(T[S.team].intro)}</p></div>`:''}
+  <div class="row"><button class="go" id="start" ${S.team?'':'disabled'}>Start Monday</button>${S.team?'':'<span class="note">Choose your team to start.</span>'}</div>`;
+}
+function moment(){
+  const t = T[S.team], m = t.m[S.i], pick = S.picks[S.i];
+  const opt = (o,j) => `<button class="opt ${trainer&&o.r==='good'?'best':''}" data-opt="${j}" aria-pressed="${pick===j}" ${pick!==undefined?'disabled':''}><b>${'ABC'[j]}</b>${esc(o.t)}</button>`;
+  let fb = '';
+  if (pick!==undefined){
+    const o = m.o[pick], head = {good:'Strong choice',mid:'Partly helps',poor:'Costly under pressure'}[o.r];
+    fb = `<div class="fb ${o.r}"><h3>${head}</h3><div class="deltas">${DIALS.filter(d=>o.d[d.k]).map(d=>`<span>${d.n} ${o.d[d.k]>0?'+':''}${o.d[d.k]}</span>`).join('')||'<span>No change</span>'}</div><p style="margin:0 0 6px">${esc(o.f)}</p><p class="res">${esc(resLine(o))}</p><span class="tool">${esc(o.tool)}</span></div>`;
+    if (o.r!=='good'){ const g = m.o.findIndex(x=>x.r==='good'); fb += `<p class="note"><b>The strongest response was ${'ABC'[g]}.</b> ${esc(m.o[g].f)}</p>`; }
+  }
+  return `<span class="when">${m.day} · ${m.time}</span><span class="stage">${STAGE[S.i]}</span>
+  <h1>${esc(m.title)}</h1>
+  <div class="scene"><p class="dem" style="margin:0 0 6px">Demand:<span>${esc(DEM[S.team][S.i])}</span></p><p style="margin:0">${esc(m.text)}</p><div class="sig"><span style="border:0;background:transparent;font-weight:700;padding-left:0">Signals:</span>${m.sig.map(s=>`<span>${esc(s)}</span>`).join('')}</div></div>
+  <div class="nn"><b>Non-negotiable:</b> ${esc(m.nn)}</div>
+  <h2>What does ${t.who} do?</h2>
+  ${m.o.map(opt).join('')}
+  ${fb}
+  <div class="row">${pick!==undefined?`<button class="go" id="next">${S.i<4?'Next: '+t.m[S.i+1].day:'See our week'}</button>`:'<span class="note">Agree as a team, then click one response. You cannot change it afterwards.</span>'}</div>`;
+}
+function dialSvg(v,c){
+  const a = Math.PI*(1 - v/10), x = 60 + 46*Math.cos(a), y = 60 - 46*Math.sin(a);
+  return `<svg viewBox="0 0 120 70" aria-hidden="true"><path d="M14 60 A46 46 0 0 1 106 60" stroke="var(--soft)" stroke-width="12" fill="none" stroke-linecap="round"/>${v>0?`<path d="M14 60 A46 46 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}" stroke="${c}" stroke-width="12" fill="none" stroke-linecap="round"/>`:''}</svg>`;
+}
+function profile(){
+  const tot = DIALS.reduce((s,d)=>s+S.v[d.k],0), good = S.picks.filter((p,i)=>T[S.team].m[i].o[p].r==='good').length;
+  if (tot>=32) return {c:'#1181C4',t:'Sustainable performer',m:`${T[S.team].who} came through the peak with energy to spare and the team intact. That is what sustained performance looks like.`};
+  if (tot>=24) return {c:'#004F7C',t:'Coping, with costs',m:`${T[S.team].who} got through the week, but some dials paid the price. Which tool would have protected the lowest dial?`};
+  return {c:'#E4807B',t:'Running on reserves',m:`The work got done, but ${T[S.team].who} is depleted. One more week like this moves stretch into strain. Look at which early signals were missed.`};
+}
+function summaryText(){
+  const t = T[S.team], p = profile();
+  return [`PEAK WEEK · ${t.label} (${t.fn}) · ${t.who}`, `Dials: ${DIALS.map(d=>`${d.n} ${S.v[d.k]}`).join(' · ')}`, `Profile: ${p.t}`,
+    ...S.picks.map((k,i)=>`${t.m[i].day}: ${'ABC'[k]} (${t.m[i].o[k].r==='good'?'strong':t.m[i].o[k].r==='mid'?'partly':'costly'}) · ${t.m[i].o[k].tool}`)].join('\n');
+}
+function results(){
+  const t = T[S.team], p = profile();
+  const used = [...new Set(S.picks.map((k,i)=>t.m[i].o[k].r==='good'?t.m[i].o[k].tool:null).filter(Boolean))];
+  return `<h1>${t.who}'s week</h1>
+  <div class="dials">${DIALS.map(d=>`<div class="dial">${dialSvg(S.v[d.k],d.c)}<b>${S.v[d.k]}</b><span>${d.n}</span></div>`).join('')}</div>
+  <div class="prof" style="background:${p.c}"><b>${p.t}</b><p>${p.m}</p></div>
+  <div class="nn"><b>Never traded:</b> customer, compliance and quality stayed protected all week. The dials show how well ${t.who} and the team came through it.</div>
+  <h2>Resources you built this week</h2>
+  <p>${used.length?used.map(u=>`<span class="tool" style="margin-right:6px">${esc(u)}</span>`).join(''):'None of the strongest responses yet. Look back at the feedback for each day.'}</p>
+  <h2>Talk about it as a team</h2>
+  <ul><li>Which moment felt most like your real week?</li><li>Which dial dropped first, and what early signal would have warned you?</li><li>Which resource protected you most, and which one is missing in your real team?</li><li>Which one habit from today would protect your dials in your next peak?</li></ul>
+  <h2>Paste this in the chat</h2>
+  <pre id="sum">${esc(summaryText())}</pre>
+  <div class="row"><button class="go" id="copy">Copy our results</button><button class="ghost" id="again">Play again</button></div>
+  <p class="note" id="copied" role="status"></p>`;
+}
+function trainerView(){
+  return `<h1>Trainer key</h1><p class="lead">Strongest response for each moment, the tool it practises, and the non-negotiable. Do not share this view.</p>
+  ${Object.values(T).map(t=>`<h2>${t.label} · ${t.fn} · ${t.who}</h2><table><tr><th>Day</th><th>Step</th><th>Moment</th><th>Best</th><th>Tool</th><th>Non-negotiable</th></tr>
+  ${t.m.map((m,i)=>{const g=m.o.findIndex(o=>o.r==='good');return `<tr><td>${m.day}</td><td>${STAGE[i]}</td><td>${esc(m.title)}</td><td>${'ABC'[g]}</td><td>${esc(m.o[g].tool)}</td><td>${esc(m.nn)}</td></tr>`}).join('')}</table>`).join('')}
+  <p class="note" style="margin-top:16px">Profiles: total of the four dials ≥ 32 Sustainable performer · 24–31 Coping, with costs · under 24 Running on reserves. All strongest choices give 36–40.</p>
+  <div class="row"><button class="go" id="play">Open the game view</button></div>`;
+}
+function render(){
+  days(); $('side').innerHTML = side();
+  if (trainer && S.i===-1 && !S.played){ $('view').innerHTML = trainerView(); return; }
+  $('view').innerHTML = S.i<0 ? brief() : S.i<5 ? moment() : results();
+}
+document.addEventListener('click', e=>{
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.team){ S.team = b.dataset.team; render(); }
+  else if (b.id==='start'){ S.i = 0; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+  else if (b.dataset.opt!==undefined){ const j=+b.dataset.opt, o=T[S.team].m[S.i].o[j]; S.picks[S.i]=j; for (const k in o.d) S.v[k]=clamp(S.v[k]+o.d[k]); render(); }
+  else if (b.id==='next'){ S.i++; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+  else if (b.id==='copy'){ navigator.clipboard.writeText(summaryText()).then(()=>{$('copied').textContent='Copied. Paste it in the chat.';}).catch(()=>{$('copied').textContent='Copy was blocked here. Select the text above and copy it.';}); }
+  else if (b.id==='again'){ S = {team:null,i:-1,picks:[],v:{calm:START,energy:START,focus:START,support:START},played:true}; render(); }
+  else if (b.id==='play'){ S.played = true; render(); }
+});
+window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+render();
+}
+</script>
+</body>
+</html>
